@@ -15,7 +15,7 @@
 `default_nettype none
 
 `ifndef EW
-`define EW 12
+`define EW 8
 `endif
 
 module tt_um_pedrorito_eq (

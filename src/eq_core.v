@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  *
  * 4-band complementary 1st-order IIR graphic EQ, multiplierless (shift-add),
- * one shared add/sub. Internal width EW (default 12). The mixed result is
+ * one shared add/sub. Internal width EW (default 8). The mixed result is
  * left-justified into a 16-bit I2S word.
  *
  * Splits (fs = 48.828125 kHz): k=6,3,1
@@ -17,7 +17,7 @@
 `default_nettype none
 
 `ifndef EW
-`define EW 12
+`define EW 8
 `endif
 
 module eq_core #(
@@ -95,7 +95,7 @@ module eq_core #(
     reg signed [EW-1:0] x_s, acc, t;
     reg signed [EW-1:0] y [0:NS-1];
     reg [15:0]        env;
-    reg [7:0]         decay_div;
+    reg [3:0]         decay_div;
 
     reg  signed [EW-1:0] op_a, op_b;
     reg                  op_sub;
@@ -140,7 +140,7 @@ module eq_core #(
             acc       <= {EW{1'b0}};
             t         <= {EW{1'b0}};
             env       <= 16'd0;
-            decay_div <= 8'd0;
+            decay_div <= 4'd0;
             y_out     <= 16'd0;
             vol       <= 4'd0;
             for (j = 0; j < NS; j = j + 1) y[j] <= {EW{1'b0}};
@@ -182,19 +182,19 @@ module eq_core #(
             end
             ST_ENV: begin
                 // y_out holds the new sample (left-justified). Peak hold
-                // with a slow decay: every 256 samples, env -= env>>4
-                // (time constant ~84 ms at 48.8 kHz).
+                // with a slow decay: every 16 samples, env -= env>>4
+                // (time constant ~5 ms at 48.8 kHz).
                 begin : env_upd
                     reg [15:0] a, nxt, dcy;
                     a   = abs16(y_out);
                     dcy = env >> 4;
                     if (dcy == 16'd0) dcy = 16'd1;
                     if (a > env) nxt = a;
-                    else if (decay_div == 8'd0) nxt = (env > dcy) ? (env - dcy) : 16'd0;
+                    else if (decay_div == 4'd0) nxt = (env > dcy) ? (env - dcy) : 16'd0;
                     else nxt = env;
                     env       <= nxt;
                     vol       <= vol_of(nxt);
-                    decay_div <= decay_div + 8'd1;
+                    decay_div <= decay_div + 4'd1;
                 end
                 st <= ST_IDLE;
             end

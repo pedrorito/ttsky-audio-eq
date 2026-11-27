@@ -10,14 +10,14 @@ The design assumes a 25 MHz clock. From that clock it generates:
 
 Samples are 16-bit, standard I2S (one-SCLK delay) in 32-bit slots. The mono signal is the average of the left and right ADC channels; the same processed sample is sent back on both DAC channels.
 
-The equalizer is a complementary bank of first-order low-pass sections with multiplierless (shift-add) updates and a single shared adder. The internal datapath is 12 bits (the 12 most significant bits of each 16-bit sample; the four LSBs of the DAC word are zero). With a 48.828 kHz sample rate the crossover coefficients k = 6, 3, 1 place the splits at about 122 Hz, 1.04 kHz and 5.39 kHz. The four bands are:
+The equalizer is a complementary bank of first-order low-pass sections with multiplierless (shift-add) updates and a single shared adder. The internal datapath is 8 bits (the 8 most significant bits of each 16-bit sample; the eight LSBs of the DAC word are zero). The narrower width is to fit a Tiny Tapeout 1×1 tile after place-and-route. With a 48.828 kHz sample rate the crossover coefficients k = 6, 3, 1 place the splits at about 122 Hz, 1.04 kHz and 5.39 kHz. The four bands are:
 
 - Band 0 — low (below ~122 Hz)
 - Band 1 — low-mid (~122 Hz to ~1.04 kHz)
 - Band 2 — high-mid (~1.04 kHz to ~5.39 kHz)
 - Band 3 — high (above ~5.39 kHz)
 
-`ui_in[3:0]` are the band enables (DIP switches on the Tiny Tapeout demo board). Any combination may be on at once. With all four enables on, the bands sum back to the (12-bit truncated) input, so the path is a passthrough. With all four off, the output is silent.
+`ui_in[3:0]` are the band enables (DIP switches on the Tiny Tapeout demo board). Any combination may be on at once. With all four enables on, the bands sum back to the (8-bit truncated) input, so the path is a passthrough. With all four off, the output is silent.
 
 The 7-segment display on `uo_out` shows only the output volume, as a number 1–9. The meter is a 16-bit peak envelope of the processed sample (absolute value, with a slow decay of about 84 ms). The number is a log mapping by the highest set bit of that envelope: bit 15 → 9, bit 14 → 8, …, bit 7 → 1. Below bit 7 the display is blank. The decimal point is off. `uo_out[6:0]` are segments a–g and `uo_out[7]` is the decimal point, matching the Tiny Tapeout 7-segment convention.
 

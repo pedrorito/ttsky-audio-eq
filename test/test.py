@@ -7,9 +7,9 @@ from cocotb.triggers import RisingEdge, ClockCycles
 
 # 25 MHz (40 ns). I2S frame is 512 clocks (~20.5 us).
 CLK_NS = 40
-EW = 12
+EW = 8
 MASK16 = 0xFFFF
-# 12-bit datapath left-justified: low (16-EW) bits of the DAC word are 0
+# 8-bit datapath left-justified: low (16-EW) bits of the DAC word are 0
 ALIGN_MASK = (MASK16 << (16 - EW)) & MASK16
 
 
@@ -131,9 +131,9 @@ async def test_passthrough_and_mute(dut):
     cocotb.start_soon(Clock(dut.clk, CLK_NS, unit="ns").start())
     await reset_dut(dut)
 
-    # All four bands on: complementary sum is a passthrough of the 12 MSBs.
+    # All four bands on: complementary sum is a passthrough of the 8 MSBs.
     dut.ui_in.value = 0x0F
-    sample = 0x1230  # already aligned to 12 bits (low nibble zero)
+    sample = 0x1200  # already aligned to 8 bits
     await xfer_frame(dut, sample, sample)
     left, right = await xfer_frame(dut, 0, 0)
     dut._log.info(f"passthrough captured L={left:#06x} R={right:#06x}")
