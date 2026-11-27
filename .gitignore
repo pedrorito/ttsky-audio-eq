@@ -11,3 +11,8 @@ test/sim_build
 test/__pycache__/
 test/results.xml
 test/gate_level_netlist.v
+
+test/wav/sim_build/
+test/wav/__pycache__/
+test/wav/*.hex
+test/wav/waves.fst

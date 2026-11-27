@@ -45,3 +45,8 @@ Using Surfer
 ```sh
 surfer tb.fst
 ```
+
+## WAV file simulation
+
+To run a WAV file through the design over I2S (Icarus, not part of the
+default `make` tests), see [wav/README.md](wav/README.md).

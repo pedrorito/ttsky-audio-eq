@@ -35,6 +35,8 @@ The 7-segment display on `uo_out` shows only the output volume, as a number 1–
 5. Turn individual switches off to cut the low, low-mid, high-mid or high band. The display still shows the level of whatever is left in the output.
 6. Turn all four switches off: the output should go silent and the display should go blank after the envelope decays.
 
+A WAV-file RTL simulation (Icarus, over the real I2S pins) is documented in `test/wav/README.md`.
+
 ## External hardware
 
 - Digilent Pmod I2S2 on the bidirectional PMOD (`uio`), plus a line-level source and headphones (or a line-out amplifier).
