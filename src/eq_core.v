@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  *
  * 4-band complementary 1st-order IIR graphic EQ, multiplierless (shift-add),
- * one shared add/sub. Internal width EW (default 8). The mixed result is
+ * one shared add/sub. Internal width EW (default 10). The mixed result is
  * left-justified into a 16-bit I2S word.
  *
  * Splits (fs = 48.828125 kHz): k=6,3,1
@@ -17,7 +17,7 @@
 `default_nettype none
 
 `ifndef EW
-`define EW 8
+`define EW 10
 `endif
 
 module eq_core #(
@@ -64,29 +64,27 @@ module eq_core #(
         end
     endfunction
 
-    function automatic [15:0] abs16;
-        input [15:0] v;
+    function automatic [EW-1:0] abs_ew;
+        input [EW-1:0] v;
         begin
-            abs16 = v[15] ? ((~v) + 16'd1) : v;
+            abs_ew = v[EW-1] ? ((~v) + {{(EW-1){1'b0}}, 1'b1}) : v;
         end
     endfunction
 
-    // bit15->9, bit14->8, ... bit7->1, else 0
+    // MSB of the EW-bit envelope -> 9, then 8, ... down 8 bits to 1, else 0
     function automatic [3:0] vol_of;
-        input [15:0] e;
+        input [EW-1:0] e;
         begin
-            casez (e)
-                16'b1??????????????? : vol_of = 4'd9;
-                16'b01?????????????? : vol_of = 4'd8;
-                16'b001????????????? : vol_of = 4'd7;
-                16'b0001???????????? : vol_of = 4'd6;
-                16'b00001??????????? : vol_of = 4'd5;
-                16'b000001?????????? : vol_of = 4'd4;
-                16'b0000001????????? : vol_of = 4'd3;
-                16'b00000001???????? : vol_of = 4'd2;
-                16'b000000001??????? : vol_of = 4'd1;
-                default              : vol_of = 4'd0;
-            endcase
+            if      (e[EW-1]) vol_of = 4'd9;
+            else if (e[EW-2]) vol_of = 4'd8;
+            else if (e[EW-3]) vol_of = 4'd7;
+            else if (e[EW-4]) vol_of = 4'd6;
+            else if (e[EW-5]) vol_of = 4'd5;
+            else if (e[EW-6]) vol_of = 4'd4;
+            else if (e[EW-7]) vol_of = 4'd3;
+            else if (e[EW-8]) vol_of = 4'd2;
+            else if (e[EW-9]) vol_of = 4'd1;
+            else              vol_of = 4'd0;
         end
     endfunction
 
@@ -94,8 +92,7 @@ module eq_core #(
     reg [1:0]         idx;
     reg signed [EW-1:0] x_s, acc, t;
     reg signed [EW-1:0] y [0:NS-1];
-    reg [15:0]        env;
-    reg [3:0]         decay_div;
+    reg [EW-1:0]      env;
 
     reg  signed [EW-1:0] op_a, op_b;
     reg                  op_sub;
@@ -139,8 +136,7 @@ module eq_core #(
             x_s       <= {EW{1'b0}};
             acc       <= {EW{1'b0}};
             t         <= {EW{1'b0}};
-            env       <= 16'd0;
-            decay_div <= 4'd0;
+            env       <= {EW{1'b0}};
             y_out     <= 16'd0;
             vol       <= 4'd0;
             for (j = 0; j < NS; j = j + 1) y[j] <= {EW{1'b0}};
@@ -181,20 +177,17 @@ module eq_core #(
                 end
             end
             ST_ENV: begin
-                // y_out holds the new sample (left-justified). Peak hold
-                // with a slow decay: every 16 samples, env -= env>>4
-                // (time constant ~5 ms at 48.8 kHz).
+                // Peak hold on the EW MSBs, with a slow per-sample decay
+                // env -= env>>8 (time constant ~5 ms at 48.8 kHz).
                 begin : env_upd
-                    reg [15:0] a, nxt, dcy;
-                    a   = abs16(y_out);
-                    dcy = env >> 4;
-                    if (dcy == 16'd0) dcy = 16'd1;
+                    reg [EW-1:0] a, nxt, dcy;
+                    a   = abs_ew(y_out[15 -: EW]);
+                    dcy = env >> 8;
+                    if (dcy == {EW{1'b0}}) dcy = {{(EW-1){1'b0}}, 1'b1};
                     if (a > env) nxt = a;
-                    else if (decay_div == 4'd0) nxt = (env > dcy) ? (env - dcy) : 16'd0;
-                    else nxt = env;
-                    env       <= nxt;
-                    vol       <= vol_of(nxt);
-                    decay_div <= decay_div + 4'd1;
+                    else nxt = (env > dcy) ? (env - dcy) : {EW{1'b0}};
+                    env <= nxt;
+                    vol <= vol_of(nxt);
                 end
                 st <= ST_IDLE;
             end
