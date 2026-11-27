@@ -133,12 +133,20 @@ async def test_passthrough_and_mute(dut):
 
     # All four bands on: complementary sum is a passthrough of the 10 MSBs.
     dut.ui_in.value = 0x0F
-    sample = 0x1240  # already aligned to 10 bits
+    sample = 0x1240  # already aligned to 10 bits, below ±16384
     await xfer_frame(dut, sample, sample)
     left, right = await xfer_frame(dut, 0, 0)
     dut._log.info(f"passthrough captured L={left:#06x} R={right:#06x}")
     assert left == (sample & ALIGN_MASK), f"passthrough L={left:#06x}, expected {sample & ALIGN_MASK:#06x}"
     assert right == (sample & ALIGN_MASK), f"passthrough R={right:#06x}, expected {sample & ALIGN_MASK:#06x}"
+
+    # A loud sample must not wrap in the 16-bit (L+R)/2 mix (same word on L and R).
+    loud = 0x7FC0  # +32704, 10-bit aligned; 2*loud overflows a 16-bit adder
+    await xfer_frame(dut, loud, loud)
+    left, right = await xfer_frame(dut, 0, 0)
+    dut._log.info(f"loud passthrough captured L={left:#06x} R={right:#06x}")
+    assert left == (loud & ALIGN_MASK), f"loud L={left:#06x}, expected {loud & ALIGN_MASK:#06x}"
+    assert right == (loud & ALIGN_MASK), f"loud R={right:#06x}, expected {loud & ALIGN_MASK:#06x}"
 
     # All bands off: output becomes silent on the next processed frame.
     dut.ui_in.value = 0x00

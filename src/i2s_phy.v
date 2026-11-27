@@ -42,6 +42,8 @@ module i2s_phy (
     wire [5:0] slot = cnt[8:3]; // 0..63 SCLK periods per frame
 
     reg [15:0] rx_sr, rx_l, tx_sr;
+    wire signed [15:0] rx_r_w  = $signed({rx_sr[14:0], adc_sdout});
+    wire signed [16:0] rx_sum  = $signed({rx_l[15], rx_l}) + $signed({rx_r_w[15], rx_r_w});
 
     always @(posedge clk) begin
         if (!rst_n) begin
@@ -59,7 +61,11 @@ module i2s_phy (
                 if (slot == 6'd16)
                     rx_l <= {rx_sr[14:0], adc_sdout};
                 if (slot == 6'd48) begin
-                    rx_mono     <= ($signed(rx_l) + $signed({rx_sr[14:0], adc_sdout})) >>> 1;
+                    // 17-bit (L+R) before >>1: a 16-bit add overflows when
+                    // both channels are correlated and |L|+|R| > 32767
+                    // (the WAV bench sends the same mono sample on L and R,
+                    // so that wraps at ±16384 / -6 dBFS and sounds like noise).
+                    rx_mono     <= rx_sum[16:1];
                     sample_tick <= 1'b1;
                 end
             end
