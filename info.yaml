@@ -3,7 +3,7 @@ project:
   title: "Tiny Graphic EQ"
   author: "Pedro Rito"
   discord: ""
-  description: "4-band I2S graphic audio equalizer with volume on the 7-segment display"
+  description: "4-band I2S graphic EQ with 7-seg volume. By Pedro Rito; generated with Grok Bot"
   language: "Verilog"
   clock_hz: 25000000
 

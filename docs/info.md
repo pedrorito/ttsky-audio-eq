@@ -1,3 +1,7 @@
+## Authorship
+
+Author: Pedro Rito. This design was generated with AI assistance using Grok Bot.
+
 ## How it works
 
 Tiny Graphic EQ is a 4-band graphic audio equalizer for a Tiny Tapeout SKY130 1×1 tile. It is an I2S master for the Digilent Pmod I2S2 (CS4344 DAC and CS5343 ADC).
@@ -21,7 +25,6 @@ The equalizer is a complementary bank of first-order low-pass sections with mult
 
 The 7-segment display on `uo_out` shows only the output volume, as a number 1–9. The meter is a 10-bit peak envelope of the processed sample's MSBs (absolute value, with a slow per-sample decay of env>>8, about 5 ms at 48.8 kHz). The number is a log mapping by the highest set bit of that envelope: the MSB → 9, then 8, …, down eight bits to 1. Below that the display is blank. The decimal point is off. `uo_out[6:0]` are segments a–g and `uo_out[7]` is the decimal point, matching the Tiny Tapeout 7-segment convention.
 
-This design was created with AI assistance.
 
 ## How to test
 

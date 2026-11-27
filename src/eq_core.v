@@ -2,6 +2,8 @@
  * Copyright (c) 2026 Pedro Rito
  * SPDX-License-Identifier: Apache-2.0
  *
+ * Author: Pedro Rito. Design generated with AI assistance using Grok Bot.
+ *
  * 4-band complementary 1st-order IIR graphic EQ, multiplierless (shift-add),
  * one shared add/sub. Internal width EW (default 10). The mixed result is
  * left-justified into a 16-bit I2S word.

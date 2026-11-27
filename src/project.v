@@ -2,6 +2,8 @@
  * Copyright (c) 2026 Pedro Rito
  * SPDX-License-Identifier: Apache-2.0
  *
+ * Author: Pedro Rito. Design generated with AI assistance using Grok Bot.
+ *
  * Tiny Tapeout SKY130 1x1 — 4-band graphic audio equalizer.
  * Top module: tt_um_pedrorito_eq
  *

@@ -2,6 +2,8 @@
  * Copyright (c) 2026 Pedro Rito
  * SPDX-License-Identifier: Apache-2.0
  *
+ * Author: Pedro Rito. Design generated with AI assistance using Grok Bot.
+ *
  * I2S master for the Digilent Pmod I2S2 (CS4344 DAC + CS5343 ADC).
  * clk is assumed 25 MHz:
  *   MCLK = clk/2     = 12.5 MHz  = 256*fs
